@@ -11,6 +11,9 @@
     "test:offline": "node pages-app/tests/offline-worker.cjs"
   },
   "dependencies": {
+    "@fontsource-variable/golos-text": "^5.3.1",
+    "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource-variable/noto-naskh-arabic": "^5.3.1",
     "lucide-react": "^0.468.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

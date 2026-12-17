@@ -1,3 +1,5 @@
+import {Listen} from './Listen';
+import type {Speech} from './lib/pronunciation';
 import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from 'react';
 import {Bookmark,Check,ChevronLeft,ChevronRight,Flag,Library,Minus,Plus} from 'lucide-react';
 import {nawawiHadiths} from './lib/nawawi-book';
@@ -10,7 +12,7 @@ const empty:ReadingProgress={paragraph:0,font:34,cards:{}};
 type Selection={word:BookToken;id:string};
 export const WORD_HOLD_MS=500;
 type WordGesture={x:number;y:number;node:HTMLButtonElement|null;id:number;moved:boolean;translated:boolean};
-export function NawawiReader({reading=empty,knownWords=[],onChange,onBack}:{reading?:ReadingProgress;knownWords?:readonly {ar:string;ru?:string}[];onChange:(reading:ReadingProgress)=>void;onBack:()=>void}){
+export function NawawiReader({audio,reading=empty,knownWords=[],onChange,onBack}:{audio?:Speech;reading?:ReadingProgress;knownWords?:readonly {ar:string;ru?:string}[];onChange:(reading:ReadingProgress)=>void;onBack:()=>void}){
  const [page,Page]=useState(()=>clampBookPage(reading.bookmarks?.[NAWAWI_BOOK_ID]??(reading.storyId===NAWAWI_BOOK_ID?reading.paragraph:0)));
  const [wide,Wide]=useState(()=>window.matchMedia('(min-width: 1100px)').matches);
  const [selected,Select]=useState<Selection|null>(null),[position,Position]=useState({left:12,top:80,width:260,arrow:130});
@@ -25,7 +27,7 @@ export function NawawiReader({reading=empty,knownWords=[],onChange,onBack}:{read
  function close(focus=false){Select(null);if(focus)anchor.current?.focus({preventScroll:true})}
  function place(node:HTMLButtonElement){const rect=node.getBoundingClientRect(),width=Math.min(280,window.innerWidth-24),height=popover.current?.offsetHeight??112,left=Math.max(12,Math.min(window.innerWidth-width-12,rect.left+rect.width/2-width/2));Position({left,top:Math.max(8,rect.top-height-14),width,arrow:Math.max(18,Math.min(width-18,rect.left+rect.width/2-left))})}
  function pick(node:HTMLButtonElement,toggle=false){const [hi,ti]=node.dataset.nawawiWord!.split(':').map(Number),word=nawawiHadiths[hi]?.tokens[ti];if(!word?.ru)return;anchor.current=node;Select(toggle&&selected?.id===node.dataset.nawawiWord?null:{word,id:node.dataset.nawawiWord!});place(node)}
- function turn(delta:number,target?:number){if(locked.current)return;const next=clampBookPage(target??page+delta*(wide?2:1));if(next===page)return;locked.current=true;cancelGesture();close();Turning({pages:visible,direction:delta,key:Date.now()});Page(next);remember(next);timer.current=setTimeout(()=>{Turning(null);locked.current=false},620)}
+ function turn(delta:number,target?:number){if(locked.current)return;const next=clampBookPage(target??page+delta*(wide?2:1));if(next===page)return;const instant=document.documentElement?.dataset?.motion==='reduced'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;cancelGesture();close();if(instant){Page(next);remember(next);return}locked.current=true;Turning({pages:visible,direction:delta,key:Date.now()});Page(next);remember(next);timer.current=setTimeout(()=>{Turning(null);locked.current=false},620)}
  useEffect(()=>{remember(page);const query=window.matchMedia('(min-width: 1100px)'),resize=()=>{cancelGesture();Wide(query.matches);close()};
   const scroll=()=>{const g=gesture.current;if(g&&!g.translated){g.moved=true;cancelHold()}},blur=()=>cancelGesture();
   query.addEventListener('change',resize);window.addEventListener('scroll',scroll,true);window.addEventListener('blur',blur);document.addEventListener('visibilitychange',blur);
@@ -62,6 +64,6 @@ export function NawawiReader({reading=empty,knownWords=[],onChange,onBack}:{read
  <nav className="nawawi-pagination" aria-label="Страницы книги"><button aria-label="Следующая страница" disabled={page+(wide?2:1)>=nawawiPages.length||!!turning} onClick={()=>turn(1)}><ChevronLeft size={21}/><span>Далее</span></button><span role="status" aria-live="polite">{page+1}{wide&&visible.length>1?'–'+(page+visible.length):''} / {nawawiPages.length}</span><button aria-label="Предыдущая страница" disabled={page===0||!!turning} onClick={()=>turn(-1)}><span>Назад</span><ChevronRight size={21}/></button></nav>
  <div className="nawawi-reading-progress" aria-label="Место в книге"><i style={{width:Math.min(100,(page+visible.length)/nawawiPages.length*100)+'%'}}/></div>
  {Array.from(new Map(visible.map(p=>[p.hadith.id,p.hadith])).values()).map(h=><details className="nawawi-translation" key={h.id}><summary>Смысловой перевод хадиса {h.id}</summary><p>{h.translation}</p><a href={h.sourceUrl} target="_blank" rel="noreferrer">Источник: {h.source} ↗</a><small>Перевод отдельных слов — подсказка для изучения языка. Смысл хадиса раскрывается в связном переводе.</small></details>)}
- {selected&&<aside id="nawawi-word-meaning" className="book-word-popover nawawi-popover" ref={popover} aria-label="Перевод слова" style={{left:position.left,top:position.top,width:position.width,'--word-arrow':position.arrow+'px'} as CSSProperties}><div role="status" aria-live="polite"><strong className="arabic" lang="ar" dir="rtl">{selected.word.ar}</strong><p>{selected.word.ru}</p></div><button className="book-save-word" type="button" aria-label={saved?'Слово уже в словаре':'Добавить слово в словарь'} aria-pressed={saved} disabled={saved} onClick={()=>commit(addReadingWord(latest.current,selected.word))}>{saved?<Check size={20}/>:<Flag size={20}/>}</button></aside>}
+ {selected&&<aside id="nawawi-word-meaning" className="book-word-popover nawawi-popover" ref={popover} aria-label="Перевод слова" style={{left:position.left,top:position.top,width:position.width,'--word-arrow':position.arrow+'px'} as CSSProperties}><div role="status" aria-live="polite"><strong className="arabic" lang="ar" dir="rtl">{selected.word.ar}</strong><p>{selected.word.ru}</p></div>{audio?.sound&&<Listen audio={audio} inline text={selected.word.ar}/>}<button className="book-save-word" type="button" aria-label={saved?'Слово уже в словаре':'Добавить слово в словарь'} aria-pressed={saved} disabled={saved} onClick={()=>commit(addReadingWord(latest.current,selected.word))}>{saved?<Check size={20}/>:<Flag size={20}/>}</button></aside>}
  </section>;
 }

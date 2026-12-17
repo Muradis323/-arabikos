@@ -1,3 +1,4 @@
+import {Listen} from './Listen';
 import {ChoiceExercise,GapExercise,MatchExercise,TokenExercise,type ExerciseProps} from './LessonExercises';
 import {LessonVocabularyPractice} from './LessonVocabularyPractice';
 import {useState,useRef,useEffect} from 'react';
@@ -17,7 +18,7 @@ export function LessonRunner({id,startStep,sound,onStep,onFinish,onBack,attempt,
  const word=stage.phase==='learn'?vocabulary[stage.index]:undefined,audio=usePronunciation(sound);
  const advanced=useRef(''),claimed=useRef(new Set<number>()),finishing=useRef(false),current=useRef(stage);current.current=stage;
  function finish(){if(finishing.current)return;finishing.current=true;onFinish(100)}
- useEffect(()=>{if(word)audio.speak(word.ar)},[word?.id]);
+ useEffect(()=>{if(word)audio.speak(word.ar);else audio.stop?.()},[word?.id]);
  // A reload during the final green feedback resumes completion without a second reward.
  useEffect(()=>{if(practiceCount>0&&stage.phase==='practice'&&stage.index>=practiceCount)finish()},[stage.phase,stage.index]);
  function persistPractice(index:number){
@@ -47,14 +48,17 @@ export function LessonRunner({id,startStep,sound,onStep,onFinish,onBack,attempt,
  const practicing=count>0&&stage.phase==='practice'&&stage.index<practiceCount;
  return <>
   <button className="textbtn practice-back" onClick={onBack}>← К пути уроков</button>
-  <div className="study-heading"><div><div className="eyebrow">{word?'НОВЫЕ СЛОВА · '+(stage.index+1)+' / '+count:practicing?'ПРАКТИКА НОВЫХ СЛОВ · '+(stage.index+1)+' / '+practiceCount:'ЗАВЕРШЕНИЕ УРОКА'}</div><p className="source">Том {lesson.volume} · урок {lesson.number}</p><h1 className="arabic lesson-topic" lang="ar" dir="rtl"><span className="lesson-digit" dir="ltr">{lesson.number}.</span><span>{lesson.title}</span></h1></div></div>
+  <div className="study-heading"><div><div className="eyebrow">Том {lesson.volume} · Урок {lesson.number}</div>
+  <h1 className="arabic lesson-topic" lang="ar" dir="rtl">{lesson.title}</h1></div>
+  <span className="step-count">{position} / {total}</span></div>
   <div className="line studyline" role="progressbar" aria-label="Прогресс урока" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(position/total*100)}><i style={{width:position/total*100+'%'}}/></div>
   {word&&audio.message&&<p role="status">{audio.message}</p>}
-  {practicing?<LessonVocabularyPractice key={stage.index} words={practiceWords} index={stage.index} sound={sound} onCorrect={correct} onMiss={wordId=>onWordMiss?.(wordId)} onNext={nextQuestion}/>:<section className="study-card" key={'learn:'+stage.index}>
-   {word?<><span className="eyebrow">СЛОВО {stage.index+1} ИЗ {count}</span><button className="arabic pronunciation giant" lang="ar" dir="rtl" onClick={()=>audio.speak(word.ar)}>{word.ar}</button><h2>{word.ru}</h2></>:<><h2>{count?'Новые слова закреплены':'В этом уроке нет новых слов'}</h2><p className="intro">{count?'Завершаем урок…':'Здесь меняются формы знакомых слов. Завершите урок — эти формы откроются в практике «Формы слов».'}</p></>}
+  {practicing?<LessonVocabularyPractice audio={audio} key={stage.index} words={practiceWords} index={stage.index} sound={sound} onCorrect={correct} onMiss={wordId=>onWordMiss?.(wordId)} onNext={nextQuestion}/>:<section className="study-card" key={'learn:'+stage.index}>
+   {word?<><span className="eyebrow">СЛОВО {stage.index+1} ИЗ {count}</span><button className="arabic pronunciation giant" lang="ar" dir="rtl" onClick={()=>audio.speak(word.ar)}>{word.ar}</button><h2>{word.ru}</h2>
+    {sound&&<div className="word-voice"><Listen audio={audio} text={word.ar} label="Слушать"/><Listen audio={audio} text={word.ar} slow label="Медленно"/></div>}</>:<><h2>{count?'Новые слова закреплены':'В этом уроке нет новых слов'}</h2><p className="intro">{count?'Завершаем урок…':'Здесь меняются формы знакомых слов. Завершите урок — эти формы откроются в практике «Формы слов».'}</p></>}
    {!count?<button className="primary" onClick={finish}>Завершить урок</button>:word?<button className="primary" onClick={nextWord}>{stage.index===count-1?'Потренировать новые слова':'Дальше'}</button>:null}
   </section>}
-  {word&&<p className="swipe-note">Дальше — до шести заданий только на новые слова этого урока. После правильного ответа задания меняются автоматически.</p>}
+  {word&&<p className="swipe-note">После слов вас ждёт короткая практика.</p>}
  </>;
 }
 export function LessonQuestion(p:ExerciseProps){
