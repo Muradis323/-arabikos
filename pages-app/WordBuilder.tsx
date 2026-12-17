@@ -3,13 +3,13 @@ import {ChevronLeft} from 'lucide-react';
 import {words} from './lib/course';
 import {isMark,spellingTokens,matchesSpelling} from './lib/spelling';
 import {playAnswerSound} from './lib/answer-sound';
-type Props={ids:number[];sound:boolean;onSuccess:(id:number,withoutHint:boolean)=>void;back:()=>void};
-export function WordBuilder({ids,sound,onSuccess,back}:Props){
+type Props={entries?:{id:number;ar:string;ru:string}[];ids:number[];sound:boolean;onSuccess:(id:number,withoutHint:boolean)=>void;back:()=>void};
+export function WordBuilder({ids,entries,sound,onSuccess,back}:Props){
  const [order]=useState(()=>[...ids]),[index,I]=useState(0);
- return <><button className="textbtn" onClick={back}><ChevronLeft size={17}/>Мой словарь</button><h1>Трудные слова</h1><p className="intro">Слова, которые пока трудно вспомнить. Выбирайте буквы и харакаты по порядку; слово соединится справа налево. Соберите без подсказки — и оно исчезнет из этого раздела.</p>{!order.length?<div className="empty"><h2>Трудных слов пока нет</h2><p>Повторяйте карточки. Здесь появятся только слова, на которых вы нажали «Не помню» в карточках.</p></div>:index>=order.length?<div className="empty"><h2>Слова собраны!</h2><p>Вы потренировали {order.length} трудных слов.</p><button className="primary" onClick={back}>Вернуться в словарь</button></div>:<SpellingRound key={index} id={order[index]} index={index} total={order.length} sound={sound} onSuccess={onSuccess} next={()=>I(i=>i+1)}/>}</>;
+ return <><button className="textbtn" onClick={back}><ChevronLeft size={17}/>Мой словарь</button><h1>Трудные слова</h1><p className="intro">Слова, которые пока трудно вспомнить. Выбирайте буквы и харакаты по порядку; слово соединится справа налево. Соберите без подсказки — и оно исчезнет из этого раздела.</p>{!order.length?<div className="empty"><h2>Трудных слов пока нет</h2><p>Повторяйте карточки. Здесь появятся только слова, на которых вы нажали «Не помню» в карточках.</p></div>:index>=order.length?<div className="empty"><h2>Слова собраны!</h2><p>Вы потренировали {order.length} трудных слов.</p><button className="primary" onClick={back}>Вернуться в словарь</button></div>:<SpellingRound key={index} wordOverride={entries?.find(w=>w.id===order[index])} id={order[index]} index={index} total={order.length} sound={sound} onSuccess={onSuccess} next={()=>I(i=>i+1)}/>}</>;
 }
-function SpellingRound({id,index,total,sound,onSuccess,next}:{id:number;index:number;total:number;sound:boolean;onSuccess:(id:number,withoutHint:boolean)=>void;next:()=>void}){
- const word=words[id],tokens=spellingTokens(word.ar);
+function SpellingRound({id,index,total,sound,onSuccess,next,wordOverride}:{wordOverride?:{ar:string;ru:string};id:number;index:number;total:number;sound:boolean;onSuccess:(id:number,withoutHint:boolean)=>void;next:()=>void}){
+ const word=wordOverride??words[id],tokens=spellingTokens(word.ar);
  const [bank]=useState(()=>tokens.map((_,i)=>({i,key:Math.random()})).sort((a,b)=>a.key-b.key).map(t=>t.i));
  const [selected,S]=useState<number[]>([]),[feedback,F]=useState(''),[hint,H]=useState(false);const hinted=useRef(false);const busy=useRef(false),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current)},[]);

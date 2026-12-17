@@ -9,7 +9,7 @@ const url=process.env.ARABIKOS_TEST_URL||'http://127.0.0.1:4173/';
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    const cdp=await context.newCDPSession(page),touch=async(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y,id:1,radiusX:1,radiusY:1,force:1}]});
    await page.goto(url);await page.getByRole('button',{name:'Практика',exact:true}).click();
-   assert.equal(await page.locator('.shelf-volume').count(),2);assert.equal(await page.locator('.shelf-book-caption').count(),0);
+   assert.equal(await page.locator('.shelf-volume').count(),3);assert.equal(await page.locator('.shelf-book-caption').count(),0);
    assert(await page.locator('.nawawi-cover img').evaluate(i=>i.complete&&i.naturalWidth>0));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    await page.getByRole('button',{name:/40 хадисов/}).click();
    const selectedPage=()=>page.locator('.nawawi-pagination [role="status"]').innerText(),gloss=()=>page.locator('#nawawi-word-meaning'),nodes=()=>page.locator('[data-nawawi-word]');

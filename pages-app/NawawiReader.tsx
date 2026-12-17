@@ -4,13 +4,13 @@ import {nawawiHadiths} from './lib/nawawi-book';
 import {NAWAWI_BOOK_ID,clampBookPage,nawawiPages,type NawawiPage} from './lib/nawawi-pages';
 import {type ReadingProgress} from './lib/course';
 import {addReadingWord,existingReadingWord,type BookToken} from './lib/reading-words';
-import {dictionaryReadingKey} from './lib/word-key';
+import {dictionaryEntryIdentity} from './lib/course-lexicon';
 import './nawawi-reader.css';
 const empty:ReadingProgress={paragraph:0,font:34,cards:{}};
 type Selection={word:BookToken;id:string};
 export const WORD_HOLD_MS=500;
 type WordGesture={x:number;y:number;node:HTMLButtonElement|null;id:number;moved:boolean;translated:boolean};
-export function NawawiReader({reading=empty,knownWords=[],onChange,onBack}:{reading?:ReadingProgress;knownWords?:readonly {ar:string}[];onChange:(reading:ReadingProgress)=>void;onBack:()=>void}){
+export function NawawiReader({reading=empty,knownWords=[],onChange,onBack}:{reading?:ReadingProgress;knownWords?:readonly {ar:string;ru?:string}[];onChange:(reading:ReadingProgress)=>void;onBack:()=>void}){
  const [page,Page]=useState(()=>clampBookPage(reading.bookmarks?.[NAWAWI_BOOK_ID]??(reading.storyId===NAWAWI_BOOK_ID?reading.paragraph:0)));
  const [wide,Wide]=useState(()=>window.matchMedia('(min-width: 1100px)').matches);
  const [selected,Select]=useState<Selection|null>(null),[position,Position]=useState({left:12,top:80,width:260,arrow:130});
@@ -31,7 +31,7 @@ export function NawawiReader({reading=empty,knownWords=[],onChange,onBack}:{read
   query.addEventListener('change',resize);window.addEventListener('scroll',scroll,true);window.addEventListener('blur',blur);document.addEventListener('visibilitychange',blur);
   return()=>{cancelGesture();query.removeEventListener('change',resize);window.removeEventListener('scroll',scroll,true);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);if(timer.current)clearTimeout(timer.current)}},[]);
  useLayoutEffect(()=>{if(!selected)return;const refresh=()=>{if(anchor.current?.isConnected)place(anchor.current)};refresh();const frame=requestAnimationFrame(()=>{const node=anchor.current;if(node&&popover.current){const top=node.getBoundingClientRect().top,height=popover.current.offsetHeight;if(top<height+24)window.scrollBy({top:top-height-24,behavior:'instant'})}refresh()});const outside=(event:PointerEvent)=>{const node=event.target as Node;if(!popover.current?.contains(node)&&!(node instanceof Element&&node.closest('[data-nawawi-word]')))close()},escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();close(true)}};window.addEventListener('resize',refresh);window.addEventListener('scroll',refresh,true);window.addEventListener('pointerdown',outside);window.addEventListener('keydown',escape);return()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',refresh);window.removeEventListener('scroll',refresh,true);window.removeEventListener('pointerdown',outside);window.removeEventListener('keydown',escape)}},[selected?.id]);
- const saved=!!selected&&(existingReadingWord(reading,selected.word.ar)!==undefined||knownWords.some(w=>dictionaryReadingKey(w.ar)===dictionaryReadingKey(selected.word.ar)));
+ const saved=!!selected&&(existingReadingWord(reading,selected.word.ar,selected.word.ru)!==undefined||knownWords.some(w=>dictionaryEntryIdentity(w.ar,w.ru)===dictionaryEntryIdentity(selected.word.ar,selected.word.ru)));
  function leaf(entry:NawawiPage,index:number,ghost=false){const hi=nawawiHadiths.indexOf(entry.hadith),number=nawawiPages.indexOf(entry)+1;return <article key={number} className={'nawawi-leaf '+(index===0?'recto':'verso')} aria-label={ghost?undefined:`Страница ${number} из ${nawawiPages.length}`}>
   <div className="nawawi-running-head"><span>Сорок хадисов</span><span>Имам ан-Навави</span></div>
   <div className="nawawi-chapter"><span>ХАДИС {entry.hadith.id}{entry.part>0?' · ПРОДОЛЖЕНИЕ':''}</span><h2>{entry.hadith.title}</h2><i aria-hidden="true">❦</i></div>

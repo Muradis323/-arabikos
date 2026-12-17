@@ -6,9 +6,9 @@ import {type ReadingProgress} from './lib/course';
 export {readingWordKey,dictionaryReadingKey} from './lib/word-key';
 export {addReadingWord,existingReadingWord,type BookToken} from './lib/reading-words';
 import {addReadingWord,existingReadingWord,type BookToken} from './lib/reading-words';
-import {dictionaryReadingKey} from './lib/word-key';
+import {dictionaryEntryIdentity} from './lib/course-lexicon';
 const empty:ReadingProgress={paragraph:0,font:34,cards:{}};
-export function BookReader({reading=empty,onChange,knownWords=[]}:{reading?:ReadingProgress;knownWords?:readonly {ar:string}[];onChange?:(reading:ReadingProgress)=>void}){
+export function BookReader({reading=empty,onChange,knownWords=[]}:{reading?:ReadingProgress;knownWords?:readonly {ar:string;ru?:string}[];onChange?:(reading:ReadingProgress)=>void}){
  const [page,Page]=useState(()=>pageTurn(0,reading.bookmarks?.[adhkarBook.id]??(reading.storyId===adhkarBook.id?reading.paragraph:0),readingPages.length));
  const [selected,Select]=useState<{word:BookToken;id:string}|null>(null),[position,Position]=useState({left:16,top:120,width:240,arrow:120});
  const anchor=useRef<HTMLButtonElement|null>(null),popover=useRef<HTMLElement|null>(null),article=useRef<HTMLElement|null>(null),latest=useRef(reading),change=useRef(onChange);
@@ -34,7 +34,7 @@ export function BookReader({reading=empty,onChange,knownWords=[]}:{reading?:Read
   window.addEventListener('keydown',escape);window.addEventListener('resize',refresh);window.addEventListener('scroll',refresh,true);window.addEventListener('pointerdown',outside);
   return()=>{cancelAnimationFrame(frame);window.removeEventListener('keydown',escape);window.removeEventListener('resize',refresh);window.removeEventListener('scroll',refresh,true);window.removeEventListener('pointerdown',outside)};
  },[selected?.id]);
- const saved=!!selected&&(existingReadingWord(reading,selected.word.ar)!==undefined||knownWords.some(word=>dictionaryReadingKey(word.ar)===dictionaryReadingKey(selected.word.ar)));
+ const saved=!!selected&&(existingReadingWord(reading,selected.word.ar,selected.word.ru)!==undefined||knownWords.some(word=>dictionaryEntryIdentity(word.ar,word.ru)===dictionaryEntryIdentity(selected.word.ar,selected.word.ru)));
  const fragments=readingPages[page].fragments;
  return <div className="book-reader paged-book"><header className="book-reader-heading"><span className="eyebrow">ЧТЕНИЕ · АЗКАРЫ И ДУА</span><h1>Азкары и дуа</h1><p>Коснитесь слова и ведите пальцем по тексту. Листайте справа налево.</p></header>
  <article ref={article} key={page} className={'book-reading-page book-leaf '+(direction.current>0?'leaf-forward':'leaf-backward')} aria-label={'Страница '+(page+1)+' из '+readingPages.length} lang="ar" dir="rtl" style={{fontSize:reading.font}}
