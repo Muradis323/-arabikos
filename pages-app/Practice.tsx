@@ -30,7 +30,7 @@ function SentenceRound({example,count,sound,onSuccess,next}:{example:typeof less
 export function PracticeHub({completed,open,progress}:{completed:number[];open:(view:string)=>void;progress?:Progress}){
  return <section className="practice-library" aria-labelledby="library-title">
   <div className="library-heading"><div><span className="eyebrow">ЛИЧНАЯ БИБЛИОТЕКА</span><h1 id="library-title">Практика</h1><p>Знания оживают на страницах.</p></div><span className="library-calligraphy" lang="ar" dir="rtl" aria-hidden="true">اقْرَأْ</span></div>
-  <div className="library-shelf-heading"><span><BookOpen size={16}/> На вашей полке</span><span>02 книги</span></div>
+  <div className="library-shelf-heading"><span><BookOpen size={16}/> На вашей полке</span><span>03 книги</span></div>
   <div className="library-shelf" aria-label="Книжный стеллаж">
    <div className="shelf-top-ornament" aria-hidden="true">✧</div>
    <div className="shelf-books">
@@ -40,8 +40,12 @@ export function PracticeHub({completed,open,progress}:{completed:number[];open:(
     <button className="shelf-volume nawawi-volume" onClick={()=>open('nawawi')} aria-label="Открыть книгу «40 хадисов ан-Навави», первые 5 хадисов">
      <span className="shelf-book-object"><span className="shelf-book-pages"/><span className="shelf-cover nawawi-cover"><img src={new URL('./assets/nawawi-russian-cover.jpg',import.meta.url).href} alt="Русская обложка книги «40 хадисов имама ан-Навави»" width="240" height="320"/><span className="cover-image-gloss"/></span><span className="shelf-ribbon" aria-hidden="true"/></span>
     </button>
+    <button className="shelf-volume forms-volume" onClick={()=>open('wordforms')} aria-label="Открыть книгу «Формы слов»">
+     <span className="shelf-book-object"><span className="shelf-book-pages"/><span className="shelf-cover sentence-cover forms-cover"><span className="cover-frame"><span className="cover-series">АРАБИКОС · ПРАКТИКУМ</span><span className="cover-flower" aria-hidden="true">❖</span><span className="cover-subtitle">АРАБСКАЯ ГРАММАТИКА</span><strong>Формы<br/>слов</strong><span className="cover-rule"/><span className="cover-description">Одно слово.<br/>Разные возможности.</span><span className="cover-volume">ИЗУЧАЕМ И СРАВНИВАЕМ</span></span></span><span className="shelf-ribbon" aria-hidden="true"/></span>
+    </button>
    </div>
    <div className="shelf-plank" aria-hidden="true"><span>مَكْتَبَتِي</span></div>
+   <div className="shelf-plank shelf-plank-secondary" aria-hidden="true"/>
   </div>
   <div className="library-guide"><TeacherMascot compact emotion="encouraging" message="Выбирай книгу. В хадисах удерживай слово полсекунды — я помогу с переводом."/></div>
  </section>;

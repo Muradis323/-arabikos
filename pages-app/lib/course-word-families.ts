@@ -1,0 +1,217 @@
+/** Reviewed lexical families for all 444 entries of Madinah Books 1–2.
+ * This is explicit morphology, not Arabic root/stem guessing. No course import:
+ * the course and dictionary can consume it without a dependency cycle.
+ * Every form key is the unchanged Word.key used by existing progress records.
+ */
+export type WordFormKind = 'article'|'case'|'possession'|'number'|'gender'|'verb'|'comparison'|'other';
+export type CourseWordFamily = {
+ base: string;
+ ar?: string;
+ ru?: string;
+ forms: {key:string;label:string;kind:WordFormKind}[];
+};
+const f=(key:string,label:string,kind:WordFormKind):CourseWordFamily['forms'][number]=>({key,label,kind});
+
+export const courseWordFamilies: CourseWordFamily[] = [
+ // Nouns already introduced in their dictionary form.
+ {base:'house',forms:[
+  f('house','Основная форма','other'),f('theHouse','С артиклем «аль»','article'),
+  f('houseG','После предлога, с артиклем','case'),f('houseI','Первое слово идафы','case'),
+  f('houseIG','Идафа после предлога','case'),f('houseGIndef','Родительный падеж без артикля','case'),
+  f('myHouse','Мой дом','possession'),f('yourHouseM','Твой дом · обращение к мужчине','possession'),
+  f('yourHousePl','Ваш дом · обращение к мужчинам','possession'),
+  f('housesPl','Множественное число','number'),f('housesTwo','Двойственное число','number'),
+ ]},
+ {base:'pen',forms:[
+  f('pen','Основная форма','other'),f('thePen','С артиклем «аль»','article'),
+  f('penI','Первое слово идафы','case'),f('myPen','Моя ручка','possession'),
+  f('yourPenM','Твоя ручка · обращение к мужчине','possession'),
+  f('pensPl','Множественное число','number'),f('pensTwo','Двойственное число','number'),
+  f('pensPlG','Множественное число после 3–10','case'),
+ ]},
+ {base:'book',forms:[
+  f('book','Основная форма','other'),f('theBook','С артиклем «аль»','article'),
+  f('bookI','Первое слово идафы','case'),f('bookIG','Идафа после предлога','case'),
+  f('myBook','Моя книга','possession'),f('yourBookM','Твоя книга · обращение к мужчине','possession'),
+  f('yourBookF','Твоя книга · обращение к женщине','possession'),
+  f('yourBookPl','Ваша книга · обращение к мужчинам','possession'),
+  f('yourBookFpl','Ваша книга · обращение к женщинам','possession'),
+  f('hisBook','Его книга','possession'),f('herBook','Её книга','possession'),
+  f('booksPl','Множественное число','number'),f('theBooksPl','Множественное число с артиклем','article'),
+  f('booksTwo','Двойственное число','number'),f('booksPlG','Множественное число после 3–10','case'),
+  f('theBookA','Винительный падеж с артиклем','case'),f('bookGIndef','Родительный падеж без артикля','case'),
+ ]},
+ {base:'key',forms:[f('key','Основная форма','other'),f('keysPl','Множественное число','number'),f('keysPlG','Множественное число после предлога','case')]},
+ {base:'chair',forms:[f('chair','Основная форма','other'),f('theChair','С артиклем «аль»','article'),f('chairsPl','Множественное число','number')]},
+ {base:'bed',forms:[f('bed','Основная форма','other'),f('theBed','С артиклем «аль»','article'),f('bedG','После предлога','case'),f('myBed','Моя кровать','possession')]},
+ {base:'shirt',forms:[f('shirt','Основная форма','other'),f('theShirt','С артиклем «аль»','article'),f('myShirt','Моя рубашка','possession')]},
+ {base:'star',forms:[f('star','Основная форма','other'),f('theStar','С артиклем «аль»','article')]},
+ {base:'door',forms:[f('door','Основная форма','other'),f('theDoor','С артиклем «аль»','article'),f('doorsPl','Множественное число','number'),f('theDoorsPl','Множественное число с артиклем','article'),f('doorA','Винительный падеж с артиклем','case')]},
+ {base:'mosque',forms:[
+  f('mosque','Основная форма','other'),f('theMosque','С артиклем «аль»','article'),f('mosqueG','После предлога','case'),
+  f('mosquesPl','Множественное число','number'),f('mosquesPlG','Множественное число после предлога, без артикля','case'),
+  f('theMosquesPlG','Множественное число после предлога, с артиклем','case'),
+  f('mosquesIPlG','Множественное число: идафа после предлога','case'),
+ ]},
+ {base:'desk',forms:[f('desk','Основная форма','other'),f('theDesk','С артиклем «аль»','article'),f('deskG','После предлога','case'),f('deskI','Первое слово идафы','case'),f('deskIG','Идафа после предлога','case'),f('myDesk','Мой стол','possession')]},
+ {base:'boy',forms:[f('boy','Основная форма','other'),f('boysPl','Множественное число','number'),f('theseBoys','Множественное число с артиклем','article')]},
+ {base:'man',forms:[f('man','Основная форма','other'),f('theMan','С артиклем «аль»','article'),f('manG','Зависимое слово идафы','case'),f('menPl','Множественное число','number'),f('theMenPl','Множественное число с артиклем','article')]},
+ {base:'teacher',forms:[
+  f('teacher','Мужской род, единственное число','other'),f('theTeacher','С артиклем «аль»','article'),
+  f('teacherG','Зависимое слово идафы','case'),f('teacherF','Женский род','gender'),
+  f('teachersPl','Множественное число, мужской род','number'),f('teachersFpl','Множественное число, женский род','number'),
+  f('ourTeacher','Наш учитель','possession'),f('theTeacherA','Винительный падеж с артиклем','case'),
+ ]},
+ {base:'student',forms:[
+  f('student','Мужской род, единственное число','other'),f('theStudent','С артиклем «аль»','article'),
+  f('studentG','Зависимое слово идафы','case'),f('studentF','Женский род','gender'),
+  f('theStudentF','Женский род с артиклем','article'),f('studentFG','Женский род после предлога','case'),
+  f('studentsPl','Множественное число, мужской род','number'),f('theStudentsPl','Множественное число, мужской род с артиклем','article'),
+  f('studentsFpl','Множественное число, женский род','number'),f('theStudentsFpl','Множественное число, женский род с артиклем','article'),
+  f('studentsTwo','Двойственное число, мужской род','number'),f('studentsTwoF','Двойственное число, женский род','number'),
+  f('studentAcc','Винительный падеж без артикля','case'),f('studentsPlG','Мужское множественное после 3–10','case'),
+  f('studentsFplG','Женское множественное после 3–10','case'),f('theStudentA','Винительный падеж с артиклем','case'),
+  f('studentGIndef','Родительный падеж без артикля','case'),f('studentFA','Женский род, винительный падеж','case'),
+ ]},
+ {base:'doctor',forms:[f('doctor','Основная форма','other'),f('doctorG','Зависимое слово идафы','case'),f('doctorsPl','Множественное число','number')]},
+ {base:'milk',forms:[f('milk','Основная форма','other'),f('theMilk','С артиклем «аль»','article')]},
+ {base:'notebook',forms:[f('notebook','Основная форма','other'),f('notebookI','Первое слово идафы','case')]},
+ {base:'car',forms:[f('car','Основная форма','other'),f('theCar','С артиклем «аль»','article'),f('myCar','Моя машина','possession'),f('yourCarF','Твоя машина · обращение к женщине','possession'),f('carsPl','Множественное число','number'),f('theCarsPl','Множественное число с артиклем','article'),f('carsPlG','Множественное число после 3–10','case')]},
+ {base:'clock',forms:[f('clock','Основная форма','other'),f('theClock','С артиклем «аль»','article'),f('myClock','Мои часы','possession')]},
+ {base:'bag',forms:[f('bag','Основная форма','other'),f('theBag','С артиклем «аль»','article'),f('myBag','Моя сумка','possession'),f('yourBagF','Твоя сумка · обращение к женщине','possession')]},
+ {base:'window',forms:[f('window','Основная форма','other'),f('theWindow','С артиклем «аль»','article')]},
+ {base:'merchant',forms:[f('merchant','Основная форма','other'),f('merchantsPl','Множественное число','number')]},
+ {base:'farmer',forms:[f('farmer','Основная форма','other'),f('farmersPl','Множественное число','number')]},
+ {base:'engineer',forms:[f('engineer','Основная форма','other'),f('engineersPl','Множественное число','number')]},
+ {base:'colour',forms:[f('colour','Основная форма','other'),f('coloursPl','Множественное число','number')]},
+
+ // Canonical nouns whose first course occurrence has an article or suffix.
+ {base:'moon',ar:'قَمَرٌ',ru:'луна',forms:[f('moon','С артиклем «аль»','article')]},
+ {base:'sun',ar:'شَمْسٌ',ru:'солнце',forms:[f('sun','С артиклем «аль»','article')]},
+ {base:'room',ar:'غُرْفَةٌ',ru:'комната',forms:[
+  f('room','С артиклем «аль»','article'),f('roomG','После предлога','case'),f('roomI','Первое слово идафы','case'),
+  f('myRoom','Моя комната','possession'),f('roomsPl','Множественное число','number'),f('theRoomsPl','Множественное число с артиклем','article'),
+ ]},
+ {base:'bathroom',ar:'حَمَّامٌ',ru:'ванная',forms:[f('bathroom','С артиклем «аль»','article'),f('bathroomG','После предлога','case')]},
+ {base:'kitchen',ar:'مَطْبَخٌ',ru:'кухня',forms:[f('kitchen','С артиклем «аль»','article'),f('kitchenG','После предлога','case'),f('myKitchen','Моя кухня','possession')]},
+ {base:'school',ar:'مَدْرَسَةٌ',ru:'школа',forms:[
+  f('school','С артиклем «аль»','article'),f('schoolG','После предлога','case'),f('mySchool','Моя школа','possession'),
+  f('yourSchoolM','Твоя школа · обращение к мужчине','possession'),f('yourSchoolPl','Ваша школа · обращение к мужчинам','possession'),
+  f('yourSchoolPlG','Ваша школа после предлога · обращение к мужчинам','case'),
+  f('yourSchoolFpl','Ваша школа · обращение к женщинам','possession'),f('ourSchool','Наша школа','possession'),
+  f('schoolsPl','Множественное число','number'),f('schoolsPlG','Множественное число после предлога, без артикля','case'),
+  f('theSchoolsPlG','Множественное число после предлога, с артиклем','case'),
+ ]},
+ {base:'classroom',ar:'فَصْلٌ',ru:'класс',forms:[f('classroom','С артиклем «аль»','article'),f('classroomG','После предлога','case'),f('classesPl','Множественное число','number'),f('ourClass','Наш класс','possession')]},
+ {base:'university',ar:'جَامِعَةٌ',ru:'университет',forms:[f('university','С артиклем «аль»','article'),f('universityG','После предлога','case')]},
+ {base:'market',ar:'سُوقٌ',ru:'рынок',forms:[f('market','С артиклем «аль»','article'),f('marketG','После предлога','case')]},
+ {base:'director',ar:'مُدِيرٌ',ru:'директор',forms:[f('director','С артиклем «аль»','article')]},
+ {base:'myName',ar:'اِسْمٌ',ru:'имя',forms:[f('myName','Моё имя','possession'),f('yourNameM','Твоё имя · обращение к мужчине','possession'),f('yourNameF','Твоё имя · обращение к женщине','possession'),f('hisName','Его имя','possession'),f('herName','Её имя','possession')]},
+ {base:'myFather',ar:'أَبٌ',ru:'отец',forms:[
+  f('myFather','Мой отец','possession'),f('fatherG','Мой отец: зависимое слово','case'),f('yourFatherM','Твой отец · обращение к мужчине','possession'),
+  f('yourFatherF','Твой отец · обращение к женщине','possession'),f('yourFatherPl','Ваш отец · обращение к мужчинам','possession'),
+  f('yourFatherFpl','Ваш отец · обращение к женщинам','possession'),f('hisFather','Его отец','possession'),f('herFather','Её отец','possession'),
+  f('fathersPl','Множественное число','number'),
+ ]},
+ {base:'myBrother',ar:'أَخٌ',ru:'брат',forms:[f('myBrother','Мой брат','possession'),f('yourBrotherM','Твой брат · обращение к мужчине','possession'),f('yourBrotherPl','Ваш брат · обращение к мужчинам','possession'),f('brothersPl','Множественное число','number'),f('brotherAcc','Винительный падеж после «сколько»','case'),f('myBrothers','Мои братья','possession'),f('brothersTwo','Двойственное число','number')]},
+ {base:'myMother',ar:'أُمٌّ',ru:'мать',forms:[f('myMother','Моя мать','possession'),f('yourMotherF','Твоя мать · обращение к женщине','possession')]},
+ {base:'mySister',ar:'أُخْتٌ',ru:'сестра',forms:[f('mySister','Моя сестра','possession'),f('yourSisterF','Твоя сестра · обращение к женщине','possession'),f('sistersPl','Множественное число','number'),f('sistersTwo','Двойственное число','number'),f('sistersPlG','Множественное число после 3–10','case')]},
+ {base:'muslimsPl',ar:'مُسْلِمٌ',ru:'мусульманин',forms:[f('muslimsPl','Множественное число, мужской род','number'),f('muslimsFpl','Множественное число, женский род','number')]},
+ {base:'friendsPl',ar:'صَدِيقٌ',ru:'друг',forms:[f('friendsPl','Множественное число','number')]},
+ {base:'sonsPl',ar:'اِبْنٌ',ru:'сын',forms:[f('sonsPl','Множественное число','number')]},
+ {base:'unclesPl',ar:'عَمٌّ',ru:'дядя по отцу',forms:[f('unclesPl','Множественное число','number')]},
+ {base:'languagesPl',ar:'لُغَةٌ',ru:'язык',forms:[f('languagesPl','Множественное число','number')]},
+ {base:'countriesPl',ar:'بَلَدٌ',ru:'страна',forms:[f('countriesPl','Множественное число','number')]},
+ {base:'hotelsPl',ar:'فُنْدُقٌ',ru:'гостиница',forms:[f('hotelsPl','Множественное число','number'),f('hotelsPlG','Множественное число после предлога, без артикля','case'),f('theHotelsPlG','Множественное число после предлога, с артиклем','case')]},
+ {base:'cityG',ar:'مَدِينَةٌ',ru:'город',forms:[f('cityG','После предлога или зависимое слово идафы','case'),f('citiesPl','Множественное число','number')]},
+ {base:'hospitalG',ar:'مُسْتَشْفًى',ru:'больница',forms:[f('hospitalG','После предлога, с артиклем','case')]},
+ {base:'knowledgeG',ar:'عِلْمٌ',ru:'знание',forms:[f('knowledgeG','Родительный падеж после «обладающий»','case')]},
+ {base:'weather',ar:'جَوٌّ',ru:'погода; воздух',forms:[f('weather','С артиклем «аль»','article'),f('weatherA','Винительный падеж с артиклем','case')]},
+ {base:'lessonN',ar:'دَرْسٌ',ru:'урок',forms:[f('lessonN','С артиклем «аль»','article'),f('lessonA','Винительный падеж с артиклем','case')]},
+ // The Quran's conventional title remains definite.
+ {base:'quranN',ar:'الْقُرْآنُ',ru:'Коран',forms:[f('quranN','Именительный падеж','case'),f('quranA','Винительный падеж','case')]},
+ {base:'subjectTerm',ar:'فَاعِلٌ',ru:'действующее лицо; подлежащее при глаголе',forms:[f('subjectTerm','Грамматический термин с артиклем','article')]},
+ {base:'objectTerm',ar:'مَفْعُولٌ بِهِ',ru:'прямое дополнение',forms:[f('objectTerm','Грамматический термин с артиклем','article')]},
+
+ // Adjectival gender, agreement and comparison stay under one lexeme.
+ {base:'large',forms:[f('large','Мужской род','other'),f('largeF','Женский род','gender'),f('theLarge','С артиклем «аль»','article'),f('largeTwo','Двойственное число, мужской род','number'),f('largeFA','Женский род, винительный падеж','case'),f('bigger','Сравнительная и превосходная степень','comparison')]},
+ {base:'small',forms:[f('small','Мужской род','other'),f('smallF','Женский род','gender'),f('smaller','Сравнительная и превосходная степень','comparison')]},
+ {base:'new',forms:[f('new','Мужской род','other'),f('newF','Женский род','gender'),f('theNew','Мужской род с артиклем','article'),f('theNewF','Женский род с артиклем','article'),f('newTwo','Двойственное число, мужской род','number'),f('newA','Винительный падеж','case'),f('withNewG','После «би» при لَيْسَ','case')]},
+ {base:'old',forms:[f('old','Мужской род','other'),f('oldF','Женский род','gender'),f('theOld','С артиклем «аль»','article'),f('oldA','Винительный падеж','case')]},
+ {base:'clean',forms:[f('clean','Мужской род','other'),f('cleanF','Женский род','gender')]},
+ {base:'open',forms:[f('open','Мужской род','other'),f('openF','Женский род','gender')]},
+ {base:'broken',forms:[f('broken','Мужской род','other'),f('brokenF','Женский род','gender')]},
+ {base:'beautiful',forms:[f('beautiful','Мужской род','other'),f('beautifulF','Женский род','gender')]},
+ {base:'near',forms:[f('near','Основная форма','other'),f('nearer','Сравнительная и превосходная степень','comparison')]},
+ {base:'rich',forms:[f('rich','Единственное число','other'),f('richPl','Множественное число','number')]},
+ {base:'poor',forms:[f('poor','Единственное число','other'),f('poorPl','Множественное число','number')]},
+ {base:'hardworking',forms:[f('hardworking','Мужской род, единственное число','other'),f('hardworkingF','Женский род','gender'),f('hardworkingPl','Множественное число, мужской род','number'),f('hardworkingFpl','Множественное число, женский род','number')]},
+ {base:'spacious',forms:[f('spacious','Мужской род','other'),f('spaciousF','Женский род','gender')]},
+ {base:'manyF',ar:'كَثِيرٌ',ru:'многочисленный; много',forms:[f('manyF','Женский род; множественное число предметов','gender')]},
+ {base:'differentF',ar:'مُخْتَلِفٌ',ru:'разный; различный',forms:[f('differentF','Женский род; множественное число предметов','gender')]},
+ {base:'sick',forms:[f('sick','Мужской род','other'),f('sickF','Женский род','gender'),f('sickA','Винительный падеж','case'),f('withSickG','После «би» при لَيْسَ','case')]},
+ {base:'absent',forms:[f('absent','Основная форма','other'),f('absentA','Винительный падеж','case')]},
+
+ // Near and far deixis remain distinct. Personal pronouns remain separate words.
+ {base:'this',ar:'هَٰذَا',ru:'это; этот',forms:[f('this','Мужской род, единственное число','other'),f('thisF','Женский род','gender'),f('these','Множественное число людей','number'),f('theseTwoM','Двойственное число, мужской род','number'),f('theseTwoF','Двойственное число, женский род','number')]},
+ {base:'that',ar:'ذَٰلِكَ',ru:'то; тот',forms:[f('that','Мужской род','other'),f('thatF','Женский род','gender')]},
+ {base:'relativeM',ar:'الَّذِي',ru:'который',forms:[f('relativeM','Мужской род','other'),f('relativeF','Женский род','gender')]},
+ {base:'dhu',ar:'ذُو',ru:'обладающий',forms:[f('dhu','Мужской род, единственное число','other'),f('dhat','Женский род','gender'),f('dhuPl','Множественное число, мужской род','number'),f('dhatPl','Множественное число, женский род','number')]},
+ // Attached pronouns change a grammatical expression, not its lexical head.
+ {base:'in',forms:[f('in','Предлог без местоимения','other'),f('inItM','С местоимением «в нём»','other'),f('inItF','С местоимением «в ней»','other')]},
+ {base:'toMe',ar:'لِـ',ru:'для; у; принадлежит',forms:[f('toMe','Мне; у меня','other'),f('toYouM','Тебе; у тебя · обращение к мужчине','other'),f('toYouF','Тебе; у тебя · обращение к женщине','other'),f('youHavePl','Вам; у вас · обращение к мужчинам','other')]},
+ {base:'inna',forms:[f('inna','Без местоимения','other'),f('innahu','С местоимением «он»','other')]},
+ {base:'laalla',forms:[f('laalla','Без местоимения','other'),f('laallahu','С местоимением «он»','other')]},
+
+ // Same cardinal value; agreement form belongs in practice. Never merge 3 with 13.
+ {base:'threeM',ar:'ثَلَاثَةٌ',ru:'три',forms:[f('threeM','С существительным мужского рода','gender'),f('threeF','С существительным женского рода','gender')]},
+ {base:'fourM',ar:'أَرْبَعَةٌ',ru:'четыре',forms:[f('fourM','С существительным мужского рода','gender'),f('fourF','С существительным женского рода','gender')]},
+ {base:'fiveM',ar:'خَمْسَةٌ',ru:'пять',forms:[f('fiveM','С существительным мужского рода','gender'),f('fiveF','С существительным женского рода','gender')]},
+ {base:'sixM',ar:'سِتَّةٌ',ru:'шесть',forms:[f('sixM','С существительным мужского рода','gender'),f('sixF','С существительным женского рода','gender')]},
+ {base:'sevenM',ar:'سَبْعَةٌ',ru:'семь',forms:[f('sevenM','С существительным мужского рода','gender'),f('sevenF','С существительным женского рода','gender')]},
+ {base:'eightM',ar:'ثَمَانِيَةٌ',ru:'восемь',forms:[f('eightM','С существительным мужского рода','gender'),f('eightF','С существительным женского рода','gender')]},
+ {base:'nineM',ar:'تِسْعَةٌ',ru:'девять',forms:[f('nineM','С существительным мужского рода','gender'),f('nineF','С существительным женского рода','gender')]},
+ {base:'tenM',ar:'عَشَرَةٌ',ru:'десять',forms:[f('tenM','С существительным мужского рода','gender'),f('tenF','С существительным женского рода','gender')]},
+ {base:'hundred',ar:'مِائَةٌ',ru:'сто',forms:[f('hundred','Перед считаемым словом','case')]},
+ {base:'thousand',ar:'أَلْفٌ',ru:'тысяча',forms:[f('thousand','Перед считаемым словом','case')]},
+ // Compound numerals are independent values; remove grammar notes from the headword meaning.
+ {base:'eleven',ru:'одиннадцать',forms:[f('eleven','Мужской род','gender')]},
+ {base:'twelveN',ru:'двенадцать',forms:[f('twelveN','Мужской род, именительный падеж','case')]},
+ {base:'thirteen',ru:'тринадцать',forms:[f('thirteen','Мужской род','gender')]},
+ {base:'fourteen',ru:'четырнадцать',forms:[f('fourteen','Мужской род','gender')]},
+ {base:'fifteen',ru:'пятнадцать',forms:[f('fifteen','Мужской род','gender')]},
+ {base:'sixteen',ru:'шестнадцать',forms:[f('sixteen','Мужской род','gender')]},
+ {base:'seventeen',ru:'семнадцать',forms:[f('seventeen','Мужской род','gender')]},
+ {base:'eighteen',ru:'восемнадцать',forms:[f('eighteen','Мужской род','gender')]},
+ {base:'nineteen',ru:'девятнадцать',forms:[f('nineteen','Мужской род','gender')]},
+ {base:'twenty',ru:'двадцать',forms:[f('twenty','Именительный падеж','case')]},
+ {base:'firstOrdinal',ar:'أَوَّلُ',ru:'первый',forms:[f('firstOrdinal','С артиклем «аль»','article')]},
+ {base:'secondOrdinal',ar:'ثَانٍ',ru:'второй',forms:[f('secondOrdinal','С артиклем «аль»','article')]},
+ {base:'thirdOrdinal',ar:'ثَالِثٌ',ru:'третий',forms:[f('thirdOrdinal','С артиклем «аль»','article')]},
+ {base:'fourthOrdinal',ar:'رَابِعٌ',ru:'четвёртый',forms:[f('fourthOrdinal','С артиклем «аль»','article')]},
+ {base:'fifthOrdinal',ar:'خَامِسٌ',ru:'пятый',forms:[f('fifthOrdinal','С артиклем «аль»','article')]},
+ {base:'sixthOrdinal',ar:'سَادِسٌ',ru:'шестой',forms:[f('sixthOrdinal','С артиклем «аль»','article')]},
+
+ // Diptote proper names: case endings are not additional vocabulary.
+ {base:'Ahmad',forms:[f('Ahmad','Именительный падеж','case'),f('AhmadG','После предлога или зависимое слово идафы','case')]},
+ {base:'Uthman',forms:[f('Uthman','Именительный падеж','case'),f('UthmanG','После предлога или зависимое слово идафы','case')]},
+ {base:'Fatima',forms:[f('Fatima','Именительный падеж','case'),f('FatimaG','После предлога или зависимое слово идафы','case')]},
+ {base:'Makkah',forms:[f('Makkah','Именительный падеж','case'),f('MakkahG','После предлога','case')]},
+
+ // One verb lexeme per dictionary entry; every taught person remains available.
+ {base:'go',ar:'ذَهَبَ',ru:'идти; уходить',forms:[
+  f('go','Он, прошедшее время','verb'),f('wentF','Она, прошедшее время','verb'),
+  f('wentMpl','Они · мужчины, прошедшее время','verb'),f('wentFpl','Они · женщины, прошедшее время','verb'),
+  f('wentI','Я, прошедшее время','verb'),f('wentYouM','Ты · мужчина, прошедшее время','verb'),
+  f('wentWe','Мы, прошедшее время','verb'),f('wentYouPl','Вы · мужчины, прошедшее время','verb'),
+ ]},
+ {base:'out',ar:'خَرَجَ',ru:'выходить',forms:[f('out','Он, прошедшее время','verb'),f('outF','Она, прошедшее время','verb'),f('outMpl','Они · мужчины, прошедшее время','verb'),f('outFpl','Они · женщины, прошедшее время','verb'),f('outI','Я, прошедшее время','verb')]},
+ {base:'said',ar:'قَالَ',ru:'говорить; сказать',forms:[f('said','Он, прошедшее время','verb'),f('saidFSandhi','Она, прошедшее время · связное чтение','verb')]},
+ {base:'sat',ar:'جَلَسَ',ru:'садиться; сидеть',forms:[f('sat','Он, прошедшее время','verb'),f('satI','Я, прошедшее время','verb'),f('satWe','Мы, прошедшее время','verb')]},
+ {base:'studied',ar:'دَرَسَ',ru:'учиться; изучать',forms:[f('studied','Он, прошедшее время','verb'),f('studiedI','Я, прошедшее время','verb')]},
+ {base:'readPast',ar:'قَرَأَ',ru:'читать',forms:[f('readPast','Он, прошедшее время','verb'),f('readI','Я, прошедшее время','verb')]},
+ {base:'wrote',ar:'كَتَبَ',ru:'писать',forms:[f('wrote','Он, прошедшее время','verb'),f('wroteI','Я, прошедшее время','verb')]},
+ {base:'opened',ar:'فَتَحَ',ru:'открывать',forms:[f('opened','Он, прошедшее время','verb'),f('openedI','Я, прошедшее время','verb')]},
+ {base:'heard',ar:'سَمِعَ',ru:'слышать',forms:[f('heard','Он, прошедшее время','verb'),f('heardI','Я, прошедшее время','verb')]},
+ {base:'laysa',ar:'لَيْسَ',ru:'не быть; не являться',forms:[f('laysa','Он не является','verb'),f('laysat','Она не является','verb'),f('lastu','Я не являюсь','verb'),f('lasta','Ты · мужчина не являешься','verb')]},
+];
