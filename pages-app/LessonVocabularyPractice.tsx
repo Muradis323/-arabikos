@@ -1,3 +1,5 @@
+import {Listen} from './Listen';
+import type {Speech} from './lib/pronunciation';
 import {useEffect,useId,useRef,useState} from 'react';
 import {Check,RotateCcw} from 'lucide-react';
 import {type NewLessonWord} from './lib/short-lessons';
@@ -45,7 +47,7 @@ export function lessonVocabularyQuestion(words:readonly NewLessonWord[],index:nu
  return {kind:'spelling',target,pieces};
 }
 
-export function LessonVocabularyPractice({words,index,sound,onCorrect,onMiss,onNext}:Props){
+export function LessonVocabularyPractice({audio,words,index,sound,onCorrect,onMiss,onNext}:Props & {audio?:Speech}){
  // The runner keys each question by its index, keeping the shuffled bank stable
  // while the parent immediately persists a correct answer and daily points.
  const [question]=useState(()=>lessonVocabularyQuestion(words,index));
@@ -93,7 +95,7 @@ export function LessonVocabularyPractice({words,index,sound,onCorrect,onMiss,onN
   <span className="eyebrow">ПРАКТИКА НОВЫХ СЛОВ · {index+1}/{words.length}</span>
   <h2 id={heading}>{question.kind==='choice'?'Что означает слово?':'Соберите арабское слово'}</h2>
   {question.kind==='choice'?<>
-   <div className="lvp-prompt-ar" lang="ar" dir="rtl">{target.ar}</div>
+   <div className="lvp-spoken"><div className="lvp-prompt-ar" lang="ar" dir="rtl">{target.ar}</div>{audio?.sound&&<Listen audio={audio} inline text={target.ar}/>}</div>
    <div className="lvp-choices" aria-labelledby={heading}>{question.options.map(option=><button type="button" className={'lvp-choice'+(correct&&option.id===target.id?' lvp-correct':wrongChoices.includes(option.id)?' lvp-wrong':'')} key={option.id} disabled={correct||wrongChoices.includes(option.id)} aria-describedby={feedback} onClick={()=>choose(option)}>{option.ru}{correct&&option.id===target.id&&<Check size={18} aria-hidden="true"/>}</button>)}</div>
   </>:<>
    <p className="lvp-meaning">{target.ru}</p>

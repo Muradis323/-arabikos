@@ -1,3 +1,5 @@
+import {Listen} from './Listen';
+import type {Speech} from './lib/pronunciation';
 import {useEffect,useId,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,Check,ChevronRight,Layers3,RotateCcw,Search} from 'lucide-react';
 import {type Progress} from './lib/course';
@@ -9,7 +11,7 @@ import './word-forms.css';
 type Family = ReturnType<typeof learnedFormFamilies>[number];
 type Form = Family['forms'][number];
 type Question = {key:string;family:Family;target:Form;clarify:boolean;options:{ar:string;key:string}[]};
-type Props = {progress:Progress;sound:boolean;onSuccess:()=>void;onBack:()=>void};
+type Props = {audio?:Speech;progress:Progress;sound:boolean;onSuccess:()=>void;onBack:()=>void};
 const normalize = (value:string) => value.normalize('NFC').trim().replace(/\s+/g,' ');
 const promptKey = (value:string) => normalize(value).toLocaleLowerCase('ru');
 const shuffle = <T,>(items:readonly T[]) => [...items].map(value=>({value,order:Math.random()})).sort((a,b)=>a.order-b.order).map(item=>item.value);
@@ -36,7 +38,7 @@ export function wordFormQuestions(families:readonly Family[]):Question[] {
  });
 }
 
-export function WordFormsPractice({progress,sound,onSuccess,onBack}:Props) {
+export function WordFormsPractice({audio,progress,sound,onSuccess,onBack}:Props) {
  const families = useMemo(()=>learnedFormFamilies(progress),[progress]);
  const [query,Query] = useState('');
  const [selected,Select] = useState<string|null>(null);
@@ -68,7 +70,7 @@ export function WordFormsPractice({progress,sound,onSuccess,onBack}:Props) {
   </>:<div className="wf-complete"><span className="wf-complete-mark"><Check size={30}/></span><span className="eyebrow">ПОДХОД ЗАВЕРШЁН</span><h2>Формы становятся знакомее</h2><p>Вы повторили {session.questions.length} форм. Можно продолжить или вернуться к справочнику.</p><div className="wf-complete-actions"><button className="primary" onClick={()=>start(family?[family]:families)}><RotateCcw size={16}/> Ещё один подход</button><button className="textbtn" onClick={backToForms}>К формам слов</button></div></div>:family?<>
    <button className="textbtn wf-list-back" onClick={()=>Select(null)}><ArrowLeft size={15}/> Все слова с формами</button>
    <section className="wf-family-heading"><span className="eyebrow">СЛОВО И ЕГО ФОРМЫ</span><strong className="wf-family-ar" lang="ar" dir="rtl">{family.ar}</strong><h2>{family.ru}</h2><p>Здесь только формы, которые уже встречались вам в уроках.</p>{wordFormQuestions([family]).length>0?<button className="primary" onClick={()=>start([family])}>Потренировать эти формы <ArrowRight size={16}/></button>:<p className="wf-quiet-note">Пока можно сравнить формы ниже. Задания появятся по мере изучения новых форм.</p>}</section>
-   <div className="wf-variant-list" aria-label="Изученные формы слова">{family.forms.map((form,index)=><article className="wf-variant" key={form.id+':'+index}><span className="wf-variant-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><div className="wf-variant-description"><h3>{form.label}</h3><p>{form.ru}</p></div><strong lang="ar" dir="rtl">{form.ar}</strong></article>)}</div>
+   <div className="wf-variant-list" aria-label="Изученные формы слова">{family.forms.map((form,index)=><article className="wf-variant" key={form.id+':'+index}><span className="wf-variant-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><div className="wf-variant-description"><h3>{form.label}</h3><p>{form.ru}</p></div><strong lang="ar" dir="rtl">{form.ar}</strong>{audio?.sound&&<Listen audio={audio} inline text={form.ar}/>}</article>)}</div>
   </>:!families.length?<div className="wf-empty"><Layers3 size={40} strokeWidth={1.25}/><h2>У каждого слова своя история</h2><p>Изучайте слова в уроках. Когда встретится изменение формы знакомого слова, здесь появится его сравнение с основной формой.</p><button className="primary" onClick={onBack}>На книжную полку</button></div>:<>
    <div className="wf-overview"><div><strong>{families.length}</strong><span>слов с формами</span></div><div><strong>{formCount}</strong><span>изученных форм</span></div>{allQuestions.length>0&&<button className="primary" onClick={()=>start(families)}>Короткий подход <ArrowRight size={16}/></button>}</div>
    <div className="wf-search"><Search size={18} aria-hidden="true"/><label className="wf-sr-only" htmlFor={input}>Найти слово или форму</label><input id={input} type="search" value={query} onChange={event=>Query(event.target.value)} placeholder="Найти слово или форму" autoComplete="off"/></div>

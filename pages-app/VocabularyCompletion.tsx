@@ -9,7 +9,7 @@ function learnedWords(count:number){const last=count%10,pair=count%100;return co
 export function VocabularyCompletion({newCount,onLessons,onPractice}:Props){
  const title=useId(),hasWords=newCount>0;
  return <section className="vocabulary-completion" aria-labelledby={title}>
-  <span className="vocabulary-completion-mark" aria-hidden="true"><Check size={28}/></span>
+  <span className="vocabulary-completion-mark" aria-hidden="true"><Check size={28}/><svg className="reward-rays" viewBox="0 0 120 120">{Array.from({length:12},(_,i)=><path key={i} transform={`rotate(${i*30} 60 60)`} d={i%2?'M60 19v-7':'M60 17v-13'}/>)}</svg></span>
   <span className="eyebrow">ЕЩЁ ОДИН ШАГ ПО ПУТИ ЗНАНИЙ</span>
   <h1 id={title}>{hasWords?'Новые слова изучены':'Урок пройден'}</h1>
   <p>{hasWords?`${learnedWords(newCount)} теперь в вашем словаре. Закрепляйте знакомые слова и сравнивайте их формы в практике.`:'В этом уроке нет новых слов. Формы знакомых слов и упражнения ждут вас в практике.'}</p>

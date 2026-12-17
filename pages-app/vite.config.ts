@@ -1,10 +1,12 @@
 import {defineConfig} from 'vite';
 import react from '@vitejs/plugin-react';
-import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,readdirSync,copyFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 export default defineConfig({root:import.meta.dirname,base:'./',plugins:[react(),{name:'arabikos-offline',closeBundle(){
  const root=resolve(import.meta.dirname,'../pages-dist'),html=readFileSync(resolve(root,'index.html'),'utf8'),assets=readdirSync(resolve(root,'assets')).map(f=>'./assets/'+f),version=createHash('sha256').update(html).digest('hex').slice(0,12);
+ // Copy the voice packs after collecting shell assets. Cache each pack on first use.
+ for(const file of readdirSync(resolve(import.meta.dirname,'assets')).filter(f=>f.endsWith('.bin')))copyFileSync(resolve(import.meta.dirname,'assets',file),resolve(root,'assets',file));
  const files=['./','./index.html','./favicon.svg','./apple-touch-icon.png','./manifest.webmanifest',...assets];
  writeFileSync(resolve(root,'sw.js'),`const CACHE='arabikos-app-${version}';const FILES=${JSON.stringify(files)};
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES);if(!self.registration.active)await self.skipWaiting();})()));
