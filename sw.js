@@ -1,4 +1,4 @@
-const CACHE='arabikos-app-06612ff67a12';const FILES=["./","./index.html","./favicon.svg","./apple-touch-icon.png","./manifest.webmanifest","./assets/index-BvHN7jXP.css","./assets/index-CFTj6SKo.js","./assets/nawawi-russian-cover-Dq6GjbMq.jpg"];
+const CACHE='arabikos-app-5046337d650a';const FILES=["./","./index.html","./favicon.svg","./apple-touch-icon.png","./manifest.webmanifest","./assets/index-BLDtMRwy.js","./assets/index-BlC9dX_3.css","./assets/nawawi-russian-cover-Dq6GjbMq.jpg"];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES);if(!self.registration.active)await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if((key.startsWith('arabikos-app-')||key==='arabikos-v1')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')event.waitUntil(self.skipWaiting());});
