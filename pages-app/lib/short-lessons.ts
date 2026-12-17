@@ -26,7 +26,10 @@ export function shortLessonCursor(id:number,rawStep:number):number{
  return index<0?lessonWords.length:index;
 }
 
-/** A vocabulary-free topic still has one short completion screen. */
-export function shortLessonTotal(id:number):number{
- return Math.max(1,newLessonWords(id).length);
+/** A brief check samples only new words from this lesson, spread across its vocabulary. */
+export function lessonPracticeWords(id:number):NewLessonWord[]{
+ const fresh=newLessonWords(id),count=Math.min(6,fresh.length);
+ return Array.from({length:count},(_,index)=>fresh[count===1?0:Math.round(index*(fresh.length-1)/(count-1))]);
 }
+/** Empty topics have one completion screen; vocabulary gets at most six checks. */
+export function shortLessonTotal(id:number):number{return Math.max(1,newLessonWords(id).length+lessonPracticeWords(id).length)}
