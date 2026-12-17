@@ -2,7 +2,7 @@ import {type Progress,type StreakProtection} from './course';
 export const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 export function shiftDay(key:string,offset:number){const d=new Date(key+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)}
 export function isDayKey(value:unknown):value is string{return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T12:00:00Z'))&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value}
-export function protectionFor(p:Progress,now=new Date()):StreakProtection{return p.streakProtection??{credits:Object.values(p.lessonResults??{}).filter(r=>r.best===100).length,enabled:false,lastChecked:dayKey(now),frozenDays:[]}}
+export function protectionFor(p:Progress,now=new Date()):StreakProtection{return p.streakProtection??{credits:Object.values(p.lessonResults??{}).filter(r=>r.best===100&&r.kind!=='vocabulary').length,enabled:false,lastChecked:dayKey(now),frozenDays:[]}}
 // Spend only on elapsed days, after protection was enabled, and while a series exists.
 export function reconcileStreak(p:Progress,now=new Date()):Progress{
  const today=dayKey(now),state=protectionFor(p,now);if(p.streakProtection&&state.lastChecked>=today)return p;
