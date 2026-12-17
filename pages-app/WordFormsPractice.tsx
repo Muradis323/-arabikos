@@ -1,4 +1,4 @@
-import {useId,useMemo,useRef,useState} from 'react';
+import {useEffect,useId,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,Check,ChevronRight,Layers3,RotateCcw,Search} from 'lucide-react';
 import {type Progress} from './lib/course';
 import {learnedFormFamilies} from './lib/course-lexicon';
@@ -64,7 +64,7 @@ export function WordFormsPractice({progress,sound,onSuccess,onBack}:Props) {
   {session?question?<>
    <div className="wf-session-top"><span>Задание {session.index+1} из {session.questions.length}</span><button className="textbtn" onClick={backToForms}>Завершить подход</button></div>
    <div className="wf-progress" role="progressbar" aria-label="Завершённые задания" aria-valuemin={0} aria-valuemax={session.questions.length} aria-valuenow={session.index}><span style={{width:`${session.index/session.questions.length*100}%`}}/></div>
-   <FormRound key={session.id+':'+session.index} question={question} sound={sound} onSuccess={onSuccess} onNext={()=>Session(current=>current?{...current,index:current.index+1}:null)} last={session.index===session.questions.length-1}/>
+   <FormRound key={session.id+':'+session.index} question={question} sound={sound} onSuccess={onSuccess} onNext={()=>Session(current=>current?{...current,index:current.index+1}:null)}/>
   </>:<div className="wf-complete"><span className="wf-complete-mark"><Check size={30}/></span><span className="eyebrow">ПОДХОД ЗАВЕРШЁН</span><h2>Формы становятся знакомее</h2><p>Вы повторили {session.questions.length} форм. Можно продолжить или вернуться к справочнику.</p><div className="wf-complete-actions"><button className="primary" onClick={()=>start(family?[family]:families)}><RotateCcw size={16}/> Ещё один подход</button><button className="textbtn" onClick={backToForms}>К формам слов</button></div></div>:family?<>
    <button className="textbtn wf-list-back" onClick={()=>Select(null)}><ArrowLeft size={15}/> Все слова с формами</button>
    <section className="wf-family-heading"><span className="eyebrow">СЛОВО И ЕГО ФОРМЫ</span><strong className="wf-family-ar" lang="ar" dir="rtl">{family.ar}</strong><h2>{family.ru}</h2><p>Здесь только формы, которые уже встречались вам в уроках.</p>{wordFormQuestions([family]).length>0?<button className="primary" onClick={()=>start([family])}>Потренировать эти формы <ArrowRight size={16}/></button>:<p className="wf-quiet-note">Пока можно сравнить формы ниже. Задания появятся по мере изучения новых форм.</p>}</section>
@@ -79,10 +79,12 @@ export function WordFormsPractice({progress,sound,onSuccess,onBack}:Props) {
  </section>;
 }
 
-function FormRound({question,sound,onSuccess,onNext,last}:{question:Question;sound:boolean;onSuccess:()=>void;onNext:()=>void;last:boolean}) {
+function FormRound({question,sound,onSuccess,onNext}:{question:Question;sound:boolean;onSuccess:()=>void;onNext:()=>void}) {
  const [wrong,Wrong] = useState<string[]>([]);
  const [correct,Correct] = useState(false);
  const locked = useRef(false);
+ const timer = useRef<ReturnType<typeof setTimeout>|null>(null);
+ useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current)},[]);
  const promptId = useId();
  const feedbackId = useId();
  function answer(ar:string) {
@@ -94,12 +96,12 @@ function FormRound({question,sound,onSuccess,onNext,last}:{question:Question;sou
   locked.current=true;
   Correct(true);
   onSuccess();
+  timer.current=setTimeout(onNext,650);
  }
  return <section className="wf-round">
   <div className="wf-round-family"><span className="eyebrow">{question.family.ru}</span></div>
   <p className="wf-question-lead">Выберите нужную форму</p><h2 id={promptId}>{question.target.label}</h2>{question.clarify&&<p className="wf-question-clarification">Значение: {question.target.ru}</p>}
   <div className="wf-answer-options" aria-labelledby={promptId}>{question.options.map(option=><button type="button" lang="ar" dir="rtl" key={option.key} disabled={correct||wrong.includes(option.ar)} aria-describedby={feedbackId} className={(correct&&option.key===normalize(question.target.ar)?'wf-correct':wrong.includes(option.ar)?'wf-wrong':'')} onClick={()=>answer(option.ar)}>{option.ar}{correct&&option.key===normalize(question.target.ar)&&<Check size={20} aria-hidden="true"/>}</button>)}</div>
   <div id={feedbackId} className={'wf-answer-feedback'+(correct?' wf-feedback-correct':wrong.length?' wf-feedback-retry':'')} role="status" aria-live="polite">{correct?<><Check size={17}/><span>Верно! <span lang="ar" dir="rtl" className="wf-feedback-ar">{question.target.ar}</span> — {question.target.ru}.</span></>:wrong.length?'Это другая форма. Посмотрите на огласовки и попробуйте ещё раз.':'Сравните написание и окончания. Подсказки появятся после ответа.'}</div>
-  {correct&&<button className="primary wf-next" onClick={onNext}>{last?'Завершить подход':'Следующая форма'} <ArrowRight size={16}/></button>}
  </section>;
 }
